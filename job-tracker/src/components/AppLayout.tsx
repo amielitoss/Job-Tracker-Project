@@ -20,7 +20,7 @@ function AppLayout({ darkMode, setCurrentUser }: AppLayoutProps) {
   }, [menuOpen]);
 
   function handleLogout() {
-    fetch("http://localhost:5000/api/auth/logout", {
+    fetch(`${import.meta.env.VITE_API_URL}/api/auth/logout`, {
       method: "POST",
       credentials: "include",
     })

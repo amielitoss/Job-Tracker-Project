@@ -15,3 +15,8 @@ export type CurrentUser = {
   email: string;
   created_at?: string;
 };
+
+export type ClearApplicationsResponse = {
+  status: string;
+  deleted: number;
+};

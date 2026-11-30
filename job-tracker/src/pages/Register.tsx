@@ -35,17 +35,20 @@ function Register() {
     setMessage("");
 
     try {
-      const response = await fetch("http://localhost:5000/api/auth/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/auth/register`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name,
+            email: registerEmail,
+            password: registerPassword,
+          }),
         },
-        body: JSON.stringify({
-          name,
-          email: registerEmail,
-          password: registerPassword,
-        }),
-      });
+      );
 
       const data = await response.json();
       if (!response.ok) {
@@ -69,7 +72,7 @@ function Register() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/verify-email",
+        `${import.meta.env.VITE_API_URL}/api/auth/verify-email`,
         {
           method: "POST",
           headers: {
@@ -105,7 +108,7 @@ function Register() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/resend-verification",
+        `${import.meta.env.VITE_API_URL}/api/auth/resend-verification`,
         {
           method: "POST",
           headers: {

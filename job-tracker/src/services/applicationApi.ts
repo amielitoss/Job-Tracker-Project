@@ -1,6 +1,6 @@
-import type { Application } from "../types/types";
+import type { Application, ClearApplicationsResponse } from "../types/types";
 
-const API_URL = "http://localhost:5000/api/applications";
+const API_URL = `${import.meta.env.VITE_API_URL}/api/applications`;
 
 export async function getApplications(): Promise<Application[]> {
   const response = await fetch(API_URL, {
@@ -48,6 +48,19 @@ export async function deleteApplicationApi(id: string): Promise<Application> {
 
   if (!response.ok) {
     throw new Error("Unable to delete application");
+  }
+
+  return response.json();
+}
+
+export async function clearApplicationsApi(): Promise<ClearApplicationsResponse> {
+  const response = await fetch(API_URL, {
+    method: "DELETE",
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    throw new Error("Unable to clear applications");
   }
 
   return response.json();

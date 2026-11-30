@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import type { Application, CurrentUser } from "../types/types";
+import { clearApplicationsApi } from "../services/applicationApi";
 
 type SettingsProps = {
   darkMode: boolean;
@@ -45,6 +46,17 @@ function Settings({
       document.body.style.overflow = "";
     };
   }, [isClearModalOpen]);
+
+  async function handleClearApplications() {
+    try {
+      await clearApplicationsApi();
+
+      setApplications([]);
+      setIsClearModalOpen(false);
+    } catch (error) {
+      console.error(error);
+    }
+  }
 
   return (
     <div className={darkMode ? "settings-page dark-mode" : "settings-page"}>
@@ -120,10 +132,7 @@ function Settings({
               <button
                 type="button"
                 className="danger-button"
-                onClick={() => {
-                  setApplications([]);
-                  setIsClearModalOpen(false);
-                }}
+                onClick={handleClearApplications}
               >
                 Clear Applications
               </button>
