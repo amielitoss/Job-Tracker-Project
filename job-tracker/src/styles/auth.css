@@ -208,6 +208,27 @@
   box-sizing: border-box;
 }
 
+.auth-guest {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #6366f1;
+  border-radius: 8px;
+  background: transparent;
+  color: #a5b4fc;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.auth-guest:hover {
+  background: rgba(99, 102, 241, 0.12);
+}
+
+.auth-guest:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 @media (max-width: 600px) {
   .auth-page {
     padding: 16px;
