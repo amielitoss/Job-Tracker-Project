@@ -1,17 +1,32 @@
 # JobTrackly
 
-JobTrackly is a responsive job application tracking dashboard built with React.
+JobTrackly is a full-stack job application tracking platform built with React and TypeScript.
 
-It allows users to organize their job applications, monitor application statuses, track interviews, view application statistics, and manage their job search from one interface.
+It allows users to organize their job search, manage applications, track interview progress, monitor application statuses, and view useful statistics from one responsive dashboard.
 
-The project was built as a portfolio project to strengthen my React skills and practice building a complete application from planning through development, accessibility testing, performance optimization, and deployment.
+The project was built as a portfolio project to strengthen my frontend and full-stack development skills while practicing authentication, API integration, accessibility, performance optimization, deployment, and production debugging.
+
+## Live App
+
+https://jobtrackly.app
+
+The app also includes a **Continue as Guest** option so visitors can explore JobTrackly without creating an account.
+
+Guest mode uses a dedicated demo account with sample application data and allows visitors to test the main CRUD features of the application.
 
 ## Features
 
+- User registration
+- Email verification
+- User login and logout
+- Password reset flow
+- Continue as Guest mode
+- Demo account with sample application data
+- Protected application routes
 - Add new job applications
 - Edit existing applications
 - Delete applications
-- View detailed application information
+- View application details
 - Track application status:
   - Applied
   - Interview
@@ -26,24 +41,59 @@ The project was built as a portfolio project to strengthen my React skills and p
 - Recent applications section
 - Light and dark mode
 - Theme preference saved locally
-- Application data saved with `localStorage`
 - Settings page
-- Clear all application data with confirmation modal
+- Clear application data with confirmation modal
 - Responsive navigation for desktop, tablet, and mobile
-- Keyboard-accessible modals
+- Keyboard-accessible dialogs
 - Escape key support for closing dialogs
 - Accessible form labels and controls
 
 ## Tech Stack
 
+### Frontend
+
 - React
-- JavaScript
+- TypeScript
 - Vite
 - React Router
 - Recharts
 - Lucide React
 - CSS
-- LocalStorage
+
+### Backend
+
+- Node.js
+- Express
+- TypeScript
+- PostgreSQL
+- JWT
+- bcrypt
+- Cookie Parser
+- CORS
+- Helmet
+- express-rate-limit
+- Resend
+
+### Hosting
+
+- Netlify — frontend
+- Render — backend
+- Neon — PostgreSQL database
+- Cloudflare — domain and DNS
+- Resend — transactional email
+
+## Production Architecture
+
+```text
+React + TypeScript Frontend
+https://jobtrackly.app
+        ↓
+Node.js + Express API
+https://api.jobtrackly.app
+        ↓
+PostgreSQL Database
+Neon
+```
 
 ## Project Structure
 
@@ -54,58 +104,73 @@ job-tracker/
 │   ├── assets/
 │   ├── components/
 │   ├── pages/
+│   ├── services/
 │   ├── styles/
-│   ├── App.jsx
-│   └── main.jsx
+│   ├── types/
+│   ├── App.tsx
+│   └── main.tsx
 ├── index.html
 ├── package.json
-└── vite.config.js
+└── vite.config.ts
 ```
 
-The CSS is separated by responsibility to keep the project easier to maintain:
-
-```text
-styles/
-├── layout.css
-├── dashboard.css
-├── applications.css
-├── interviews.css
-├── settings.css
-├── modal.css
-└── responsive.css
-```
+The project separates UI, API logic, styles, and TypeScript types to keep the application easier to maintain.
 
 ## How It Works
 
-Application data is stored in shared React state.
-
-The different pages use the same application data, allowing changes in one part of JobTrackly to automatically affect the rest of the application.
+JobTrackly uses React state for the current UI state while application data is stored permanently in PostgreSQL through the backend API.
 
 For example:
 
 ```text
-Application status changed to "Interview"
+User updates an application
         ↓
-Shared applications state updates
+React sends an API request
         ↓
-Dashboard statistics update
+Express validates the authenticated user
         ↓
-Charts update
+PostgreSQL application is updated
         ↓
-Application appears on the Interviews page
+Frontend state refreshes
+        ↓
+Dashboard statistics and charts update
 ```
 
-Application data and theme preferences are persisted using browser `localStorage`.
+Authentication is handled using JWT tokens stored in HTTP-only cookies.
+
+Protected requests include credentials so authenticated users can securely access their own application data.
+
+## Guest Mode
+
+JobTrackly includes a dedicated guest mode for recruiters and visitors who want to explore the project without creating an account.
+
+Selecting **Continue as Guest**:
+
+```text
+Continue as Guest
+        ↓
+POST /api/auth/guest
+        ↓
+Backend authenticates dedicated demo account
+        ↓
+Secure HTTP-only cookie is created
+        ↓
+Sample application data is loaded
+        ↓
+Visitor can explore the dashboard and CRUD features
+```
+
+The demo account is isolated from normal user accounts.
 
 ## Getting Started
 
-Clone the repository:
+Clone the frontend repository:
 
 ```bash
 git clone <repository-url>
 ```
 
-Move into the application directory:
+Move into the project directory:
 
 ```bash
 cd job-tracker
@@ -117,10 +182,22 @@ Install dependencies:
 npm install
 ```
 
+Create a local `.env` file:
+
+```env
+VITE_API_URL=http://localhost:5000
+```
+
 Start the development server:
 
 ```bash
 npm run dev
+```
+
+The frontend runs locally on:
+
+```text
+http://localhost:5173
 ```
 
 Create a production build:
@@ -133,6 +210,43 @@ Preview the production build:
 
 ```bash
 npm run preview
+```
+
+## Production Environment
+
+The deployed frontend uses:
+
+```env
+VITE_API_URL=https://api.jobtrackly.app
+```
+
+The production environment variable is configured directly in Netlify.
+
+No backend secrets are stored in the frontend.
+
+## Security
+
+The application uses several production security measures:
+
+- HTTP-only authentication cookies
+- Secure cookies in production
+- JWT authentication
+- Protected API routes
+- CORS restricted to the production frontend
+- Password hashing with bcrypt
+- Helmet security headers
+- API rate limiting
+- Environment variables for sensitive configuration
+- PostgreSQL parameterized queries
+
+## Email Verification
+
+New accounts are verified using a six-digit verification code sent through Resend.
+
+Production emails are sent from the verified JobTrackly domain:
+
+```text
+noreply@jobtrackly.app
 ```
 
 ## Performance and Accessibility
@@ -148,6 +262,7 @@ The project was developed with attention to:
 - Semantic HTML
 - Keyboard navigation
 - Accessible dialogs
+- Production security
 - Reduced unnecessary UI complexity
 
 Recent Lighthouse testing reached:
@@ -159,60 +274,102 @@ Recent Lighthouse testing reached:
 | Best Practices | 100 |
 | SEO | 100 |
 
-Performance can vary between Lighthouse runs and devices.
+Performance may vary depending on device, network conditions, and Lighthouse runs.
 
 ## Responsive Design
 
-JobTrackly is designed to work across:
+JobTrackly is designed and tested across:
 
 - Desktop
 - Tablet
 - Mobile
 
-The application includes responsive statistics, charts, application cards, navigation, forms, and modal dialogs.
+The application includes responsive:
 
-## Future Improvements
+- Navigation
+- Dashboard statistics
+- Charts
+- Application cards
+- Forms
+- Authentication pages
+- Modal dialogs
+- Guest mode
 
-JobTrackly currently works as a frontend application using browser storage.
+## Deployment
 
-Planned future improvements include:
+The production frontend is deployed on Netlify:
 
-- TypeScript migration
-- Node.js and Express backend
-- PostgreSQL database
-- User authentication
-- Persistent user accounts
-- Server-side application storage
-- Interview-specific scheduling information
-- Improved analytics
-- Additional filtering and sorting
-- Deployment of the full-stack version
+https://jobtrackly.app
+
+The backend API is deployed on Render:
+
+https://api.jobtrackly.app
+
+PostgreSQL is hosted using Neon.
+
+The custom domain and DNS are managed using Cloudflare.
 
 ## What I Learned
 
-Building JobTrackly helped me practice:
+Building JobTrackly helped me practice and better understand:
 
 - React component architecture
+- TypeScript
 - Shared state management
 - Props and callbacks
 - Conditional rendering
-- Array methods such as `map()` and `filter()`
 - React Router
-- LocalStorage persistence
-- Reusable components
-- Modal state management
-- CSS organization
+- API integration
+- REST APIs
+- Node.js and Express
+- PostgreSQL
+- JWT authentication
+- HTTP-only cookies
+- Cross-origin authentication
+- Guest/demo account architecture
+- Environment variables
+- CORS
+- Password hashing
+- Email verification
 - Responsive design
 - Accessibility
 - Lighthouse testing
-- Debugging and refactoring
+- Production deployment
+- DNS and custom domains
+- Debugging production issues
+- Frontend/backend/database integration
+
+## Project Status
+
+JobTrackly is deployed and fully functional.
+
+Implemented:
+
+- Full-stack architecture
+- Authentication
+- Email verification
+- Password reset
+- Guest mode
+- PostgreSQL integration
+- Protected routes
+- Application CRUD
+- Responsive design
+- Dark mode
+- Analytics and charts
+- Custom production domains
+- Production deployment
+- Mobile and desktop testing
+
+## Related Repository
+
+The JobTrackly backend contains the Express API, authentication logic, PostgreSQL integration, email verification, and production server configuration.
+
+Backend API:
+
+https://api.jobtrackly.app
 
 ## Author
 
 **Carl Amiel Balita**
 
-Web Developer focused on React and currently progressing toward full-stack development.
-
-## Live Demo
-
-[View JobTrackly Live](https://jobtrackly.netlify.app)
+Web Developer focused on React, TypeScript, Node.js, Express, and PostgreSQL.
